@@ -110,8 +110,8 @@ jobs:
 
               svg = (
                   '<svg xmlns="http://www.w3.org/2000/svg" '
-                  'width="16" height="16" viewBox="0 0 16 16">'
-                  f'<circle cx="8" cy="8" r="6" fill="{color}"/>'
+                  'width="14" height="14" viewBox="0 0 14 14">'
+                  f'<circle cx="7" cy="7" r="5" fill="{color}"/>'
                   '</svg>'
               )
 
@@ -120,20 +120,19 @@ jobs:
               ).decode("ascii")
 
               params = urlencode({
+                  "label": "",
+                  "message": "\u200b",
+                  "color": "rgba(0,0,0,0)",
+                  "labelColor": "rgba(0,0,0,0)",
                   "style": "flat-square",
                   "logo": f"data:image/svg+xml;base64,{encoded}",
-                  "labelColor": "transparent",
-                  "color": "transparent",
               })
 
-              url = (
-                  "https://img.shields.io/badge/"
-                  f"%20-transparent?{params}"
-              )
+              url = f"https://img.shields.io/static/v1?{params}"
 
               return (
                   f'<img src="{html.escape(url, quote=True)}" '
-                  'height="16" alt="" />'
+                  'height="14" alt="" />'
               )
 
           projects = []
@@ -149,6 +148,7 @@ jobs:
               )
 
               language = repo["primaryLanguage"] or {}
+
               language_name = html.escape(
                   language.get("name", "Unknown")
               )
