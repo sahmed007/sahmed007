@@ -177,4 +177,6 @@ Not every experiment needs to become a product. Sometimes the understanding itse
   </tr>
 </table>
 
-[Website](https://samadahmed.com)
+<h4><ins>Elsewhere</ins></h4>
+
+I write about my approach to crafting poetic software at <a href="https://samadahmed.com">samadahmed.com</a>.
