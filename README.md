@@ -316,7 +316,8 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 <table width="100%">
   <tr>
     <td width="100%">
-      <img src="./assets/languages.svg" width="100%" alt="Repository language distribution" />
+      <img src="./assets/languages-dark.svg#gh-dark-mode-only" width="100%" alt="Repository language distribution" />
+      <img src="./assets/languages-light.svg#gh-light-mode-only" width="100%" alt="Repository language distribution" />
     </td>
   </tr>
 </table>
