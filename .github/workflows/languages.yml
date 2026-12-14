@@ -38,11 +38,11 @@ jobs:
           MAX_LANGUAGES = 8
 
           WIDTH = 760
-          BAR_HEIGHT = 10
-          BORDER_COLOR = "#484f58"
-          DIVIDER_COLOR = "#0d1117"
-          TEXT_COLOR = "#e6edf3"
-          MUTED_COLOR = "#9198a1"
+          BAR_HEIGHT = 7
+          BORDER_COLOR = "#010409"
+          DIVIDER_COLOR = "#010409"
+          TEXT_COLOR = "#c9d1d9"
+          MUTED_COLOR = "#8b949e"
           FALLBACK_COLOR = "#8b949e"
 
           OUTPUT = Path("assets/languages.svg")
@@ -226,12 +226,17 @@ jobs:
               languages.append(("Other", remaining))
               colors["Other"] = FALLBACK_COLOR
 
-          columns = 3
+          # Layout
+
+          columns = 4
           rows = (len(languages) + columns - 1) // columns
           column_width = WIDTH / columns
-          row_height = 23
+          row_height = 16
 
-          height = 26 + rows * row_height
+          height = 12 + rows * row_height
+          radius = (BAR_HEIGHT - 1) / 2
+
+          # SVG
 
           svg = [
               f'<svg xmlns="http://www.w3.org/2000/svg" '
@@ -245,12 +250,15 @@ jobs:
               '<clipPath id="bar-clip">',
               f'<rect x="0.5" y="0.5" '
               f'width="{WIDTH - 1}" '
-              f'height="{BAR_HEIGHT - 1}" rx="4.5"/>',
+              f'height="{BAR_HEIGHT - 1}" '
+              f'rx="{radius}"/>',
               '</clipPath>',
               '</defs>',
 
               '<g clip-path="url(#bar-clip)">',
           ]
+
+          # Language segments
 
           x = 0
           boundaries = []
@@ -263,33 +271,43 @@ jobs:
               svg.append(
                   f'<rect x="{x:.4f}" y="0" '
                   f'width="{segment_width:.4f}" '
-                  f'height="{BAR_HEIGHT}" fill="{color}"/>'
+                  f'height="{BAR_HEIGHT}" '
+                  f'fill="{color}"/>'
               )
 
               x += segment_width
               boundaries.append(x)
 
+          # Single shared dividers
+
           for boundary in boundaries[:-1]:
               svg.append(
                   f'<line x1="{boundary:.4f}" y1="0" '
                   f'x2="{boundary:.4f}" y2="{BAR_HEIGHT}" '
-                  f'stroke="{DIVIDER_COLOR}" stroke-width="1"/>'
+                  f'stroke="{DIVIDER_COLOR}" '
+                  f'stroke-width="1"/>'
               )
 
           svg.append('</g>')
+
+          # Single rounded bar outline
 
           svg.append(
               f'<rect x="0.5" y="0.5" '
               f'width="{WIDTH - 1}" '
               f'height="{BAR_HEIGHT - 1}" '
-              f'rx="4.5" fill="none" '
-              f'stroke="{BORDER_COLOR}" stroke-width="1"/>'
+              f'rx="{radius}" '
+              f'fill="none" '
+              f'stroke="{BORDER_COLOR}" '
+              f'stroke-width="1"/>'
           )
+
+          # Compact legend
 
           svg.append(
               '<g font-family="-apple-system, BlinkMacSystemFont, '
               'Segoe UI, Helvetica, Arial, sans-serif" '
-              'font-size="12">'
+              'font-size="10" font-weight="400">'
           )
 
           for index, (name, size) in enumerate(languages):
@@ -297,23 +315,25 @@ jobs:
               row = index // columns
 
               x = column * column_width
-              y = 33 + row * row_height
+              y = 22 + row * row_height
 
               percentage = size / total_bytes * 100
               color = colors.get(name, FALLBACK_COLOR)
               label = html.escape(name)
 
               svg.append(
-                  f'<circle cx="{x + 5:.2f}" '
-                  f'cy="{y - 4}" r="4" fill="{color}"/>'
+                  f'<circle cx="{x + 3:.2f}" '
+                  f'cy="{y - 3.5}" '
+                  f'r="3" fill="{color}"/>'
               )
 
               svg.append(
-                  f'<text x="{x + 16:.2f}" y="{y}" '
-                  f'fill="{TEXT_COLOR}" font-weight="600">'
+                  f'<text x="{x + 12:.2f}" '
+                  f'y="{y}" fill="{TEXT_COLOR}">'
                   f'{label}'
-                  f'<tspan dx="6" fill="{MUTED_COLOR}" '
-                  f'font-weight="400">{percentage:.1f}%</tspan>'
+                  f'<tspan dx="5" fill="{MUTED_COLOR}">'
+                  f'{percentage:.1f}%'
+                  f'</tspan>'
                   f'</text>'
               )
 
@@ -321,6 +341,7 @@ jobs:
           svg.append('</svg>')
 
           OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+
           OUTPUT.write_text(
               "\n".join(svg) + "\n",
               encoding="utf-8",
