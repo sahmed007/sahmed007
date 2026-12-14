@@ -159,7 +159,7 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 <table>
   <tr>
     <td>
-      <img src="./assets/language-manifest.svg" width="100%" alt="Repository language distribution" />
+      <img src="./assets/languages.svg" width="100%" alt="Repository language distribution" />
     </td>
   </tr>
 </table>
