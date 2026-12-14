@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
-      - name: Generate language distribution
+      - name: Generate language manifests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -41,14 +41,14 @@ jobs:
           ROW_HEIGHT = 22
           FALLBACK_COLOR = "#8b949e"
 
-          REPOSITORIES_QUERY = """
+          REPOS_QUERY = """
           query($login: String!, $cursor: String) {
             user(login: $login) {
               repositories(
-                first: 30
-                after: $cursor
-                ownerAffiliations: [OWNER]
-                visibility: PUBLIC
+                first: 30,
+                after: $cursor,
+                ownerAffiliations: [OWNER],
+                visibility: PUBLIC,
                 isFork: false
               ) {
                 nodes {
@@ -59,12 +59,21 @@ jobs:
                   languages(first: 100) {
                     edges {
                       size
-                      node { name color }
+                      node {
+                        name
+                        color
+                      }
                     }
-                    pageInfo { hasNextPage endCursor }
+                    pageInfo {
+                      hasNextPage
+                      endCursor
+                    }
                   }
                 }
-                pageInfo { hasNextPage endCursor }
+                pageInfo {
+                  hasNextPage
+                  endCursor
+                }
               }
             }
           }
@@ -75,8 +84,17 @@ jobs:
             node(id: $id) {
               ... on Repository {
                 languages(first: 100, after: $cursor) {
-                  edges { size node { name color } }
-                  pageInfo { hasNextPage endCursor }
+                  edges {
+                    size
+                    node {
+                      name
+                      color
+                    }
+                  }
+                  pageInfo {
+                    hasNextPage
+                    endCursor
+                  }
                 }
               }
             }
@@ -93,4 +111,241 @@ jobs:
                   headers={
                       "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
                       "Content-Type": "application/json",
-                      "Accept": "application/json",
+                      "User-Agent": "profile-language-distribution",
+                  },
+              )
+
+              with urlopen(request, timeout=60) as response:
+                  result = json.load(response)
+
+              if result.get("errors"):
+                  raise RuntimeError(json.dumps(result["errors"]))
+
+              return result["data"]
+
+          totals = defaultdict(int)
+          colors = {}
+          language_repositories = defaultdict(set)
+
+          def collect_languages(repo):
+              connection = repo["languages"]
+
+              while True:
+                  for edge in connection["edges"] or []:
+                      name = edge["node"]["name"]
+                      color = edge["node"].get("color")
+                      size = edge["size"]
+
+                      if size <= 0:
+                          continue
+
+                      totals[name] += size
+                      language_repositories[name].add(repo["id"])
+
+                      if color and re.fullmatch(
+                          r"#[0-9a-fA-F]{6}", color
+                      ):
+                          colors[name] = color
+                      else:
+                          colors.setdefault(name, FALLBACK_COLOR)
+
+                  page = connection["pageInfo"]
+
+                  if not page["hasNextPage"]:
+                      break
+
+                  data = graphql(
+                      LANGUAGES_QUERY,
+                      {
+                          "id": repo["id"],
+                          "cursor": page["endCursor"],
+                      },
+                  )
+
+                  connection = data["node"]["languages"]
+
+          cursor = None
+
+          while True:
+              data = graphql(
+                  REPOS_QUERY,
+                  {
+                      "login": USERNAME,
+                      "cursor": cursor,
+                  },
+              )
+
+              connection = data["user"]["repositories"]
+
+              for repo in connection["nodes"]:
+                  if not repo:
+                      continue
+
+                  if repo["isPrivate"] or repo["isFork"]:
+                      continue
+
+                  if repo["nameWithOwner"].lower() == (
+                      f"{USERNAME}/{USERNAME}".lower()
+                  ):
+                      continue
+
+                  collect_languages(repo)
+
+              page = connection["pageInfo"]
+
+              if not page["hasNextPage"]:
+                  break
+
+              cursor = page["endCursor"]
+
+          total_bytes = sum(totals.values())
+
+          if not total_bytes:
+              raise RuntimeError("No public language data found.")
+
+          ranked = sorted(
+              totals.items(),
+              key=lambda item: (-item[1], item[0]),
+          )
+
+          rows = [
+              (
+                  name,
+                  size,
+                  colors[name],
+                  len(language_repositories[name]),
+              )
+              for name, size in ranked[:MAX_LANGUAGES]
+          ]
+
+          remaining = ranked[MAX_LANGUAGES:]
+
+          if remaining:
+              other_repos = set()
+
+              for name, _ in remaining:
+                  other_repos.update(
+                      language_repositories[name]
+                  )
+
+              rows.append((
+                  "Other",
+                  sum(size for _, size in remaining),
+                  FALLBACK_COLOR,
+                  len(other_repos),
+              ))
+
+          def render_manifest(theme, text, muted, index_color):
+              height = 38 + (len(rows) - 1) * ROW_HEIGHT + 10
+
+              description = html.escape("; ".join(
+                  f"{name}: {size / total_bytes * 100:.1f}%, "
+                  f"{count} repositories"
+                  for name, size, _, count in rows
+              ))
+
+              svg = [
+                  f'<svg xmlns="http://www.w3.org/2000/svg" '
+                  f'width="{WIDTH}" height="{height}" '
+                  f'viewBox="0 0 {WIDTH} {height}" '
+                  f'role="img" aria-labelledby="title desc">',
+
+                  '<title id="title">'
+                  'Repository Language Distribution'
+                  '</title>',
+
+                  f'<desc id="desc">{description}</desc>',
+
+                  '<g font-family="ui-monospace, SFMono-Regular, '
+                  'Menlo, Monaco, Consolas, monospace" '
+                  f'font-size="{FONT_SIZE}" font-weight="400">',
+
+                  f'<text x="0" y="14" '
+                  f'fill="{muted}">LANGUAGE</text>',
+
+                  f'<text x="470" y="14" '
+                  f'text-anchor="end" '
+                  f'fill="{muted}">COMPOSITION</text>',
+
+                  f'<text x="758" y="14" '
+                  f'text-anchor="end" '
+                  f'fill="{muted}">REPOSITORIES</text>',
+              ]
+
+              for index, (name, size, color, count) in enumerate(rows):
+                  y = 38 + index * ROW_HEIGHT
+                  percentage = size / total_bytes * 100
+
+                  svg.extend([
+                      f'<text x="0" y="{y}" '
+                      f'fill="{index_color}">'
+                      f'{index + 1:02d}</text>',
+
+                      f'<circle cx="29" cy="{y - 4}" '
+                      f'r="3.5" fill="{color}"/>',
+
+                      f'<text x="42" y="{y}" '
+                      f'fill="{text}">'
+                      f'{html.escape(name)}</text>',
+
+                      f'<text x="470" y="{y}" '
+                      f'text-anchor="end" '
+                      f'fill="{text}">'
+                      f'{percentage:.1f}%</text>',
+
+                      f'<text x="758" y="{y}" '
+                      f'text-anchor="end" '
+                      f'fill="{muted}">'
+                      f'{count}</text>',
+                  ])
+
+              svg.extend([
+                  '</g>',
+                  '</svg>',
+              ])
+
+              output = Path(f"assets/languages-{theme}.svg")
+
+              output.parent.mkdir(
+                  parents=True,
+                  exist_ok=True,
+              )
+
+              output.write_text(
+                  "\n".join(svg) + "\n",
+                  encoding="utf-8",
+              )
+
+              print(f"Generated {output}")
+
+          # Dark mode
+
+          render_manifest(
+              "dark",
+              "#c9d1d9",
+              "#9198a1",
+              "#6e7681",
+          )
+
+          # Light mode
+
+          render_manifest(
+              "light",
+              "#24292f",
+              "#57606a",
+              "#656d76",
+          )
+          PY
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add assets/languages-dark.svg assets/languages-light.svg
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update repository language distribution"
+            git pull --rebase
+            git push
+          fi
