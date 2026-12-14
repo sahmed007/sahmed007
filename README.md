@@ -9,7 +9,9 @@ Much of what interests me today lies closer to the hardware. I have been spendin
 
 I work best when there is no established playbook. Give me a difficult problem, a set of constraints, and the freedom to figure out what needs to exist. I enjoy finding structure in ambiguity and carrying an idea from its earliest, messiest form to something that actually works.
 
-Much of my curiosity manifests through building. I love bootstrapping tiny experiments quickly, pulling apart unfamiliar systems, and following a technical rabbit hole until I understand the machinery underneath. Not every experiment needs to become a product. Sometimes the understanding itself is the outcome.
+Much of my curiosity manifests through building. I love bootstrapping tiny experiments quickly, pulling apart unfamiliar systems, and following a technical rabbit hole until I understand the machinery underneath. 
+
+Not every experiment needs to become a product. Sometimes the understanding itself is the outcome.
 
 <h4><ins>Engineering Log</ins></h4>
 
