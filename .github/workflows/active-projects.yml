@@ -51,7 +51,6 @@ jobs:
                       isEmpty
                       primaryLanguage {
                         name
-                        color
                       }
                     }
                     pageInfo {
@@ -72,7 +71,6 @@ jobs:
 
           from datetime import datetime
           from pathlib import Path
-          from urllib.parse import urlencode
 
           MAX_PROJECTS = 3
           PROFILE_REPO = "sahmed007/sahmed007"
@@ -100,54 +98,6 @@ jobs:
               reverse=True,
           )
 
-          def language_badge(language):
-              logos = {
-                  "Rust": ("rust", "F74C00"),
-                  "Ruby": ("ruby", "CC342D"),
-                  "Python": ("python", "FFD343"),
-                  "C": ("c", "A8B9CC"),
-                  "C++": ("cplusplus", "659AD2"),
-                  "TypeScript": ("typescript", "3178C6"),
-                  "JavaScript": ("javascript", "F7DF1E"),
-                  "Go": ("go", "00ADD8"),
-                  "Java": ("openjdk", "ED8B00"),
-                  "Shell": ("gnubash", "4EAA25"),
-                  "HTML": ("html5", "E34F26"),
-                  "CSS": ("css", "663399"),
-                  "CMake": ("cmake", "5C9FD8"),
-                  "Swift": ("swift", "F05138"),
-                  "Kotlin": ("kotlin", "7F52FF"),
-                  "Lua": ("lua", "8080FF"),
-                  "Zig": ("zig", "F7A41D"),
-                  "Elixir": ("elixir", "A78BFA"),
-                  "Haskell": ("haskell", "9A7BB5"),
-              }
-
-              name = language.get("name") or "Unknown"
-
-              params = {
-                  "label": "",
-                  "message": name,
-                  "color": "181818",
-                  "style": "flat-square",
-              }
-
-              if name in logos:
-                  logo, color = logos[name]
-                  params["logo"] = logo
-                  params["logoColor"] = color
-
-              url = (
-                  "https://img.shields.io/static/v1?"
-                  + urlencode(params)
-              )
-
-              return (
-                  f'<img src="{html.escape(url, quote=True)}" '
-                  f'height="18" '
-                  f'alt="{html.escape(name, quote=True)}" />'
-              )
-
           projects = []
 
           for repo in repositories[:MAX_PROJECTS]:
@@ -161,7 +111,9 @@ jobs:
               )
 
               language = repo["primaryLanguage"] or {}
-              badge = language_badge(language)
+              language_name = html.escape(
+                  language.get("name") or "Unknown"
+              )
 
               date = datetime.fromisoformat(
                   repo["pushedAt"].replace("Z", "+00:00")
@@ -169,11 +121,17 @@ jobs:
 
               updated = date.strftime("%b %d, %Y")
 
+              description_line = (
+                  f'{description}<br>\n'
+                  if description else ""
+              )
+
               project = (
                   f'<p>\n'
                   f'  <a href="{url}"><b>{name}</b></a><br>\n'
-                  f'  {description}<br>\n'
-                  f'  <sub>{badge} &nbsp; Updated {updated}</sub>\n'
+                  f'  {description_line}'
+                  f'  <sub>{language_name} &middot; '
+                  f'Updated {updated}</sub>\n'
                   f'</p>'
               )
 
