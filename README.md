@@ -1,3 +1,4 @@
+<img src="./banner-optimized.gif" width="100%" alt="Animated butterfly" />
 
 ## Hi there, I'm Samad 👋🏽
 
