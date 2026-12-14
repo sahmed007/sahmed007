@@ -1,0 +1,345 @@
+name: Update language distribution
+
+on:
+  schedule:
+    - cron: "15 14 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: language-distribution
+  cancel-in-progress: false
+
+jobs:
+  update-languages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Generate language distribution
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import json
+          import html
+
+          from collections import defaultdict
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          USERNAME = "sahmed007"
+          MAX_LANGUAGES = 8
+
+          WIDTH = 760
+          BAR_HEIGHT = 10
+          BORDER_COLOR = "#484f58"
+          DIVIDER_COLOR = "#0d1117"
+          TEXT_COLOR = "#e6edf3"
+          MUTED_COLOR = "#9198a1"
+          FALLBACK_COLOR = "#8b949e"
+
+          OUTPUT = Path("assets/languages.svg")
+
+          REPOSITORIES_QUERY = """
+          query($login: String!, $cursor: String) {
+            user(login: $login) {
+              repositories(
+                first: 30
+                after: $cursor
+                ownerAffiliations: [OWNER]
+                visibility: PUBLIC
+                isFork: false
+              ) {
+                nodes {
+                  id
+                  nameWithOwner
+                  isPrivate
+                  isFork
+                  languages(first: 100) {
+                    edges {
+                      size
+                      node {
+                        name
+                        color
+                      }
+                    }
+                    pageInfo {
+                      hasNextPage
+                      endCursor
+                    }
+                  }
+                }
+                pageInfo {
+                  hasNextPage
+                  endCursor
+                }
+              }
+            }
+          }
+          """
+
+          LANGUAGES_QUERY = """
+          query($id: ID!, $cursor: String) {
+            node(id: $id) {
+              ... on Repository {
+                languages(first: 100, after: $cursor) {
+                  edges {
+                    size
+                    node {
+                      name
+                      color
+                    }
+                  }
+                  pageInfo {
+                    hasNextPage
+                    endCursor
+                  }
+                }
+              }
+            }
+          }
+          """
+
+          def graphql(query, variables):
+              request = Request(
+                  "https://api.github.com/graphql",
+                  data=json.dumps({
+                      "query": query,
+                      "variables": variables,
+                  }).encode("utf-8"),
+                  headers={
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "Content-Type": "application/json",
+                      "Accept": "application/json",
+                      "User-Agent": "profile-language-distribution",
+                  },
+              )
+
+              with urlopen(request, timeout=60) as response:
+                  result = json.load(response)
+
+              if result.get("errors"):
+                  raise RuntimeError("GitHub GraphQL request failed.")
+
+              return result["data"]
+
+          totals = defaultdict(int)
+          colors = {}
+
+          def collect_languages(repository):
+              connection = repository["languages"]
+
+              while True:
+                  for edge in connection["edges"]:
+                      language = edge["node"]
+                      name = language["name"]
+                      color = language.get("color")
+                      size = edge["size"]
+
+                      if size <= 0:
+                          continue
+
+                      totals[name] += size
+
+                      if color and re.fullmatch(
+                          r"#[0-9a-fA-F]{6}", color
+                      ):
+                          colors[name] = color
+                      else:
+                          colors.setdefault(name, FALLBACK_COLOR)
+
+                  page = connection["pageInfo"]
+
+                  if not page["hasNextPage"]:
+                      break
+
+                  data = graphql(
+                      LANGUAGES_QUERY,
+                      {
+                          "id": repository["id"],
+                          "cursor": page["endCursor"],
+                      },
+                  )
+
+                  connection = data["node"]["languages"]
+
+          cursor = None
+          repository_count = 0
+
+          while True:
+              data = graphql(
+                  REPOSITORIES_QUERY,
+                  {
+                      "login": USERNAME,
+                      "cursor": cursor,
+                  },
+              )
+
+              connection = data["user"]["repositories"]
+
+              for repo in connection["nodes"]:
+                  if not repo:
+                      continue
+
+                  if repo["isPrivate"] or repo["isFork"]:
+                      continue
+
+                  if repo["nameWithOwner"].lower() == (
+                      f"{USERNAME}/{USERNAME}".lower()
+                  ):
+                      continue
+
+                  collect_languages(repo)
+                  repository_count += 1
+
+              page = connection["pageInfo"]
+
+              if not page["hasNextPage"]:
+                  break
+
+              cursor = page["endCursor"]
+
+          total_bytes = sum(totals.values())
+
+          if not total_bytes:
+              raise RuntimeError("No public language data found.")
+
+          ranked = sorted(
+              totals.items(),
+              key=lambda item: (-item[1], item[0]),
+          )
+
+          languages = ranked[:MAX_LANGUAGES]
+
+          remaining = sum(
+              size for _, size in ranked[MAX_LANGUAGES:]
+          )
+
+          if remaining:
+              languages.append(("Other", remaining))
+              colors["Other"] = FALLBACK_COLOR
+
+          columns = 3
+          rows = (len(languages) + columns - 1) // columns
+          column_width = WIDTH / columns
+          row_height = 23
+
+          height = 26 + rows * row_height
+
+          svg = [
+              f'<svg xmlns="http://www.w3.org/2000/svg" '
+              f'width="{WIDTH}" height="{height}" '
+              f'viewBox="0 0 {WIDTH} {height}" '
+              f'role="img" aria-labelledby="title">',
+
+              '<title id="title">Repository Language Distribution</title>',
+
+              '<defs>',
+              '<clipPath id="bar-clip">',
+              f'<rect x="0.5" y="0.5" '
+              f'width="{WIDTH - 1}" '
+              f'height="{BAR_HEIGHT - 1}" rx="4.5"/>',
+              '</clipPath>',
+              '</defs>',
+
+              '<g clip-path="url(#bar-clip)">',
+          ]
+
+          x = 0
+          boundaries = []
+
+          for name, size in languages:
+              fraction = size / total_bytes
+              segment_width = fraction * WIDTH
+              color = colors.get(name, FALLBACK_COLOR)
+
+              svg.append(
+                  f'<rect x="{x:.4f}" y="0" '
+                  f'width="{segment_width:.4f}" '
+                  f'height="{BAR_HEIGHT}" fill="{color}"/>'
+              )
+
+              x += segment_width
+              boundaries.append(x)
+
+          for boundary in boundaries[:-1]:
+              svg.append(
+                  f'<line x1="{boundary:.4f}" y1="0" '
+                  f'x2="{boundary:.4f}" y2="{BAR_HEIGHT}" '
+                  f'stroke="{DIVIDER_COLOR}" stroke-width="1"/>'
+              )
+
+          svg.append('</g>')
+
+          svg.append(
+              f'<rect x="0.5" y="0.5" '
+              f'width="{WIDTH - 1}" '
+              f'height="{BAR_HEIGHT - 1}" '
+              f'rx="4.5" fill="none" '
+              f'stroke="{BORDER_COLOR}" stroke-width="1"/>'
+          )
+
+          svg.append(
+              '<g font-family="-apple-system, BlinkMacSystemFont, '
+              'Segoe UI, Helvetica, Arial, sans-serif" '
+              'font-size="12">'
+          )
+
+          for index, (name, size) in enumerate(languages):
+              column = index % columns
+              row = index // columns
+
+              x = column * column_width
+              y = 33 + row * row_height
+
+              percentage = size / total_bytes * 100
+              color = colors.get(name, FALLBACK_COLOR)
+              label = html.escape(name)
+
+              svg.append(
+                  f'<circle cx="{x + 5:.2f}" '
+                  f'cy="{y - 4}" r="4" fill="{color}"/>'
+              )
+
+              svg.append(
+                  f'<text x="{x + 16:.2f}" y="{y}" '
+                  f'fill="{TEXT_COLOR}" font-weight="600">'
+                  f'{label}'
+                  f'<tspan dx="6" fill="{MUTED_COLOR}" '
+                  f'font-weight="400">{percentage:.1f}%</tspan>'
+                  f'</text>'
+              )
+
+          svg.append('</g>')
+          svg.append('</svg>')
+
+          OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+          OUTPUT.write_text(
+              "\n".join(svg) + "\n",
+              encoding="utf-8",
+          )
+
+          print(f"Processed {repository_count} public repositories.")
+          print(f"Detected {len(totals)} languages.")
+          print("Language distribution generated.")
+          PY
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add assets/languages.svg
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update repository language distribution"
+            git pull --rebase
+            git push
+          fi
