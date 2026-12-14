@@ -67,15 +67,28 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 
 <h4><ins>Current Direction</ins></h4>
 
-| discipline | areas of exploration |
-| :--- | :--- |
-| embedded systems | Bare-metal firmware, microcontrollers, peripheral drivers, RTOS |
-| robotics | Kinematics, dynamics, controls, motion planning, perception, autonomy |
-| systems programming | Memory, concurrency, networking, OS internals, performance |
+<table width="100%">
+  <tr>
+    <th align="left" width="25%">discipline</th>
+    <th align="left" width="75%">areas of exploration</th>
+  </tr>
+  <tr>
+    <td>embedded systems</td>
+    <td>bare-metal firmware, microcontrollers, peripheral drivers, RTOS</td>
+  </tr>
+  <tr>
+    <td>robotics</td>
+    <td>kinematics, dynamics, controls, motion planning, perception, autonomy</td>
+  </tr>
+  <tr>
+    <td>systems programming</td>
+    <td>memory, concurrency, networking, OS internals, performance</td>
+  </tr>
+</table>
 
 <h4><ins>Tech Stack</ins></h4>
 
-<table>
+<table width="100%">
   <tr>
     <td><b>languages</b></td>
     <td>
@@ -156,9 +169,9 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 
 <h4><ins>Repository Language Distribution</ins></h4>
 
-<table>
+<table width="100%">
   <tr>
-    <td>
+    <td width="100%">
       <img src="./assets/languages.svg" width="100%" alt="Repository language distribution" />
     </td>
   </tr>
