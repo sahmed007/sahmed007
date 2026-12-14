@@ -13,6 +13,13 @@ Much of my curiosity manifests through building. I love bootstrapping tiny exper
 
 Not every experiment needs to become a product. Sometimes the understanding itself is the outcome.
 
+<h4><ins>In Development</ins></h4>
+
+<!-- ACTIVE-PROJECTS:START -->
+<!-- ACTIVE-PROJECTS:END -->
+
+<sub><i>Automatically updated from public repository activity.</i></sub>
+
 <h4><ins>Engineering Log</ins></h4>
 
 <!-- ENGINEERING-LOG:START -->
