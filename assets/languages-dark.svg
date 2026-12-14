@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="224" viewBox="0 0 760 224" role="img" aria-labelledby="title desc">
+<title id="title">Repository Language Distribution</title>
+<desc id="desc">Python: 28.8%, 4 repositories; JavaScript: 14.1%, 4 repositories; C++: 13.4%, 2 repositories; Ruby: 8.1%, 5 repositories; Rust: 7.9%, 2 repositories; HTML: 7.8%, 3 repositories; TypeScript: 6.4%, 2 repositories; C: 5.4%, 2 repositories; Other: 8.1%, 8 repositories</desc>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="400">
+<text x="0" y="14" fill="#9198a1">LANGUAGE</text>
+<text x="470" y="14" text-anchor="end" fill="#9198a1">COMPOSITION</text>
+<text x="758" y="14" text-anchor="end" fill="#9198a1">REPOSITORIES</text>
+<text x="0" y="38" fill="#6e7681">01</text>
+<circle cx="29" cy="34" r="3.5" fill="#3572A5"/>
+<text x="42" y="38" fill="#c9d1d9">Python</text>
+<text x="470" y="38" text-anchor="end" fill="#c9d1d9">28.8%</text>
+<text x="758" y="38" text-anchor="end" fill="#9198a1">4</text>
+<text x="0" y="60" fill="#6e7681">02</text>
+<circle cx="29" cy="56" r="3.5" fill="#f1e05a"/>
+<text x="42" y="60" fill="#c9d1d9">JavaScript</text>
+<text x="470" y="60" text-anchor="end" fill="#c9d1d9">14.1%</text>
+<text x="758" y="60" text-anchor="end" fill="#9198a1">4</text>
+<text x="0" y="82" fill="#6e7681">03</text>
+<circle cx="29" cy="78" r="3.5" fill="#f34b7d"/>
+<text x="42" y="82" fill="#c9d1d9">C++</text>
+<text x="470" y="82" text-anchor="end" fill="#c9d1d9">13.4%</text>
+<text x="758" y="82" text-anchor="end" fill="#9198a1">2</text>
+<text x="0" y="104" fill="#6e7681">04</text>
+<circle cx="29" cy="100" r="3.5" fill="#701516"/>
+<text x="42" y="104" fill="#c9d1d9">Ruby</text>
+<text x="470" y="104" text-anchor="end" fill="#c9d1d9">8.1%</text>
+<text x="758" y="104" text-anchor="end" fill="#9198a1">5</text>
+<text x="0" y="126" fill="#6e7681">05</text>
+<circle cx="29" cy="122" r="3.5" fill="#dea584"/>
+<text x="42" y="126" fill="#c9d1d9">Rust</text>
+<text x="470" y="126" text-anchor="end" fill="#c9d1d9">7.9%</text>
+<text x="758" y="126" text-anchor="end" fill="#9198a1">2</text>
+<text x="0" y="148" fill="#6e7681">06</text>
+<circle cx="29" cy="144" r="3.5" fill="#e34c26"/>
+<text x="42" y="148" fill="#c9d1d9">HTML</text>
+<text x="470" y="148" text-anchor="end" fill="#c9d1d9">7.8%</text>
+<text x="758" y="148" text-anchor="end" fill="#9198a1">3</text>
+<text x="0" y="170" fill="#6e7681">07</text>
+<circle cx="29" cy="166" r="3.5" fill="#3178c6"/>
+<text x="42" y="170" fill="#c9d1d9">TypeScript</text>
+<text x="470" y="170" text-anchor="end" fill="#c9d1d9">6.4%</text>
+<text x="758" y="170" text-anchor="end" fill="#9198a1">2</text>
+<text x="0" y="192" fill="#6e7681">08</text>
+<circle cx="29" cy="188" r="3.5" fill="#555555"/>
+<text x="42" y="192" fill="#c9d1d9">C</text>
+<text x="470" y="192" text-anchor="end" fill="#c9d1d9">5.4%</text>
+<text x="758" y="192" text-anchor="end" fill="#9198a1">2</text>
+<text x="0" y="214" fill="#6e7681">09</text>
+<circle cx="29" cy="210" r="3.5" fill="#8b949e"/>
+<text x="42" y="214" fill="#c9d1d9">Other</text>
+<text x="470" y="214" text-anchor="end" fill="#c9d1d9">8.1%</text>
+<text x="758" y="214" text-anchor="end" fill="#9198a1">8</text>
+</g>
+</svg>
