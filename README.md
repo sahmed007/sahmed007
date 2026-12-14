@@ -14,6 +14,15 @@ Much of my curiosity manifests through building. I love bootstrapping tiny exper
 <h4><ins>Engineering Log</ins></h4>
 
 <!-- ENGINEERING-LOG:START -->
+
+<sub>2026 / WEEK 51 — Updated December 14, 2026</sub>
+
+- Built the Spotify API client flow for PKCE authentication, scheduled token renewal and refresh-token rotation, playback and playlist requests, and rate-limit cooldown handling. — [spotrs](https://github.com/sahmed007/spotrs)
+- Moved networking into a dedicated worker thread and routed button commands and volume updates through it. Added request timeouts, bounded response reads, and failure reporting. — [spotrs](https://github.com/sahmed007/spotrs)
+- Added SH1106 OLED playback, playlist, and settings screens, along with debounced button navigation and potentiometer input. Capped display refreshes and skipped unchanged frames. — [spotrs](https://github.com/sahmed007/spotrs)
+- Connected the hardware controls to Spotify playback commands and playlist selection, and added playback polling with track and artist display and clearer handling for inactive playback. — [spotrs](https://github.com/sahmed007/spotrs)
+- Addressed ESP32 task stability by preventing main-task stack overflow and watchdog starvation, and added bounded Wi-Fi reconnection with backoff. — [spotrs](https://github.com/sahmed007/spotrs)
+
 <!-- ENGINEERING-LOG:END -->
 
 <sub><i>Automatically synthesized from the past seven days of public repository activity.</i></sub>
