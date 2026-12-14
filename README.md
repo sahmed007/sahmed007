@@ -16,6 +16,25 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 <h4><ins>In Development</ins></h4>
 
 <!-- ACTIVE-PROJECTS:START -->
+
+<p>
+  <a href="https://github.com/sahmed007/spotrs"><b>spotrs</b></a><br>
+  A standalone Spotify remote built with Rust on ESP32<br>
+  <sub><img src="https://img.shields.io/badge/%20-transparent?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNiIgZmlsbD0iI2RlYTU4NCIvPjwvc3ZnPg%3D%3D&amp;labelColor=transparent&amp;color=transparent" height="16" alt="" /> Rust &middot; Updated Dec 14, 2026</sub>
+</p>
+
+<p>
+  <a href="https://github.com/sahmed007/pid"><b>pid</b></a><br>
+  Interactive PID temperature-control simulator built in Rust with egui<br>
+  <sub><img src="https://img.shields.io/badge/%20-transparent?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNiIgZmlsbD0iI2RlYTU4NCIvPjwvc3ZnPg%3D%3D&amp;labelColor=transparent&amp;color=transparent" height="16" alt="" /> Rust &middot; Updated Dec 05, 2026</sub>
+</p>
+
+<p>
+  <a href="https://github.com/sahmed007/rook"><b>rook</b></a><br>
+  <br>
+  <sub><img src="https://img.shields.io/badge/%20-transparent?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNiIgZmlsbD0iIzU1NTU1NSIvPjwvc3ZnPg%3D%3D&amp;labelColor=transparent&amp;color=transparent" height="16" alt="" /> C &middot; Updated Nov 20, 2026</sub>
+</p>
+
 <!-- ACTIVE-PROJECTS:END -->
 
 <sub><i>Automatically updated from public repository activity.</i></sub>
