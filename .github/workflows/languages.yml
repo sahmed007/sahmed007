@@ -38,11 +38,12 @@ jobs:
           MAX_LANGUAGES = 8
 
           WIDTH = 760
-          BAR_HEIGHT = 7
-          BORDER_COLOR = "#010409"
-          DIVIDER_COLOR = "#010409"
+          FONT_SIZE = 12
+          ROW_HEIGHT = 22
+
           TEXT_COLOR = "#c9d1d9"
-          MUTED_COLOR = "#8b949e"
+          MUTED_COLOR = "#9198a1"
+          INDEX_COLOR = "#6e7681"
           FALLBACK_COLOR = "#8b949e"
 
           OUTPUT = Path("assets/languages.svg")
@@ -132,12 +133,13 @@ jobs:
 
           totals = defaultdict(int)
           colors = {}
+          language_repositories = defaultdict(set)
 
           def collect_languages(repository):
               connection = repository["languages"]
 
               while True:
-                  for edge in connection["edges"]:
+                  for edge in connection["edges"] or []:
                       language = edge["node"]
                       name = language["name"]
                       color = language.get("color")
@@ -147,6 +149,10 @@ jobs:
                           continue
 
                       totals[name] += size
+
+                      language_repositories[name].add(
+                          repository["id"]
+                      )
 
                       if color and re.fullmatch(
                           r"#[0-9a-fA-F]{6}", color
@@ -218,129 +224,118 @@ jobs:
 
           languages = ranked[:MAX_LANGUAGES]
 
-          remaining = sum(
-              size for _, size in ranked[MAX_LANGUAGES:]
-          )
+          remaining = ranked[MAX_LANGUAGES:]
 
           if remaining:
-              languages.append(("Other", remaining))
+              other_bytes = sum(size for _, size in remaining)
+
+              other_repositories = set()
+
+              for name, _ in remaining:
+                  other_repositories.update(
+                      language_repositories[name]
+                  )
+
+              languages.append(("Other", other_bytes))
               colors["Other"] = FALLBACK_COLOR
+              language_repositories["Other"] = other_repositories
 
-          # Layout
+          # Manifest layout
 
-          columns = 4
-          rows = (len(languages) + columns - 1) // columns
-          column_width = WIDTH / columns
-          row_height = 16
+          HEADER_Y = 14
+          FIRST_ROW_Y = 38
 
-          height = 12 + rows * row_height
-          radius = (BAR_HEIGHT - 1) / 2
+          LANGUAGE_X = 42
+          COMPOSITION_X = 470
+          REPOSITORIES_X = WIDTH - 2
 
-          # SVG
+          HEIGHT = (
+              FIRST_ROW_Y
+              + (len(languages) - 1) * ROW_HEIGHT
+              + 10
+          )
 
           svg = [
               f'<svg xmlns="http://www.w3.org/2000/svg" '
-              f'width="{WIDTH}" height="{height}" '
-              f'viewBox="0 0 {WIDTH} {height}" '
-              f'role="img" aria-labelledby="title">',
+              f'width="{WIDTH}" height="{HEIGHT}" '
+              f'viewBox="0 0 {WIDTH} {HEIGHT}" '
+              f'role="img" aria-labelledby="title desc">',
 
               '<title id="title">Repository Language Distribution</title>',
 
-              '<defs>',
-              '<clipPath id="bar-clip">',
-              f'<rect x="0.5" y="0.5" '
-              f'width="{WIDTH - 1}" '
-              f'height="{BAR_HEIGHT - 1}" '
-              f'rx="{radius}"/>',
-              '</clipPath>',
-              '</defs>',
+              '<desc id="desc">'
+              + html.escape("; ".join(
+                  f"{name}: {size / total_bytes * 100:.1f}%, "
+                  f"{len(language_repositories[name])} repositories"
+                  for name, size in languages
+              ))
+              + '</desc>',
 
-              '<g clip-path="url(#bar-clip)">',
+              '<g font-family="ui-monospace, SFMono-Regular, '
+              'Menlo, Monaco, Consolas, monospace" '
+              f'font-size="{FONT_SIZE}" font-weight="400">',
           ]
 
-          # Language segments
+          # Column headings
 
-          x = 0
-          boundaries = []
+          svg.extend([
+              f'<text x="0" y="{HEADER_Y}" '
+              f'fill="{MUTED_COLOR}">LANGUAGE</text>',
 
-          for name, size in languages:
-              fraction = size / total_bytes
-              segment_width = fraction * WIDTH
-              color = colors.get(name, FALLBACK_COLOR)
+              f'<text x="{COMPOSITION_X}" y="{HEADER_Y}" '
+              f'text-anchor="end" '
+              f'fill="{MUTED_COLOR}">COMPOSITION</text>',
 
-              svg.append(
-                  f'<rect x="{x:.4f}" y="0" '
-                  f'width="{segment_width:.4f}" '
-                  f'height="{BAR_HEIGHT}" '
-                  f'fill="{color}"/>'
-              )
+              f'<text x="{REPOSITORIES_X}" y="{HEADER_Y}" '
+              f'text-anchor="end" '
+              f'fill="{MUTED_COLOR}">REPOSITORIES</text>',
+          ])
 
-              x += segment_width
-              boundaries.append(x)
-
-          # Single shared dividers
-
-          for boundary in boundaries[:-1]:
-              svg.append(
-                  f'<line x1="{boundary:.4f}" y1="0" '
-                  f'x2="{boundary:.4f}" y2="{BAR_HEIGHT}" '
-                  f'stroke="{DIVIDER_COLOR}" '
-                  f'stroke-width="1"/>'
-              )
-
-          svg.append('</g>')
-
-          # Single rounded bar outline
-
-          svg.append(
-              f'<rect x="0.5" y="0.5" '
-              f'width="{WIDTH - 1}" '
-              f'height="{BAR_HEIGHT - 1}" '
-              f'rx="{radius}" '
-              f'fill="none" '
-              f'stroke="{BORDER_COLOR}" '
-              f'stroke-width="1"/>'
-          )
-
-          # Compact legend
-
-          svg.append(
-              '<g font-family="-apple-system, BlinkMacSystemFont, '
-              'Segoe UI, Helvetica, Arial, sans-serif" '
-              'font-size="10" font-weight="400">'
-          )
+          # Language rows
 
           for index, (name, size) in enumerate(languages):
-              column = index % columns
-              row = index // columns
-
-              x = column * column_width
-              y = 22 + row * row_height
+              y = FIRST_ROW_Y + index * ROW_HEIGHT
 
               percentage = size / total_bytes * 100
+
+              repository_total = len(
+                  language_repositories[name]
+              )
+
               color = colors.get(name, FALLBACK_COLOR)
               label = html.escape(name)
 
-              svg.append(
-                  f'<circle cx="{x + 3:.2f}" '
-                  f'cy="{y - 3.5}" '
-                  f'r="3" fill="{color}"/>'
-              )
+              svg.extend([
+                  f'<text x="0" y="{y}" '
+                  f'fill="{INDEX_COLOR}">'
+                  f'{index + 1:02d}</text>',
 
-              svg.append(
-                  f'<text x="{x + 12:.2f}" '
-                  f'y="{y}" fill="{TEXT_COLOR}">'
-                  f'{label}'
-                  f'<tspan dx="5" fill="{MUTED_COLOR}">'
-                  f'{percentage:.1f}%'
-                  f'</tspan>'
-                  f'</text>'
-              )
+                  f'<circle cx="29" cy="{y - 4}" '
+                  f'r="3.5" fill="{color}"/>',
 
-          svg.append('</g>')
-          svg.append('</svg>')
+                  f'<text x="{LANGUAGE_X}" y="{y}" '
+                  f'fill="{TEXT_COLOR}">{label}</text>',
 
-          OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+                  f'<text x="{COMPOSITION_X}" y="{y}" '
+                  f'text-anchor="end" '
+                  f'fill="{TEXT_COLOR}">'
+                  f'{percentage:.1f}%</text>',
+
+                  f'<text x="{REPOSITORIES_X}" y="{y}" '
+                  f'text-anchor="end" '
+                  f'fill="{MUTED_COLOR}">'
+                  f'{repository_total}</text>',
+              ])
+
+          svg.extend([
+              '</g>',
+              '</svg>',
+          ])
+
+          OUTPUT.parent.mkdir(
+              parents=True,
+              exist_ok=True,
+          )
 
           OUTPUT.write_text(
               "\n".join(svg) + "\n",
@@ -349,7 +344,7 @@ jobs:
 
           print(f"Processed {repository_count} public repositories.")
           print(f"Detected {len(totals)} languages.")
-          print("Language distribution generated.")
+          print("Language manifest generated.")
           PY
 
       - name: Commit changes
