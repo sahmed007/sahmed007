@@ -1,0 +1,218 @@
+name: Update active projects
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: active-projects
+  cancel-in-progress: false
+
+jobs:
+  update-projects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Fetch public repositories
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api graphql --paginate --slurp \
+            -f login="sahmed007" \
+            -f query='
+              query($login: String!, $endCursor: String) {
+                user(login: $login) {
+                  repositories(
+                    first: 100
+                    after: $endCursor
+                    ownerAffiliations: [OWNER]
+                    visibility: PUBLIC
+                    isFork: false
+                    orderBy: {
+                      field: PUSHED_AT
+                      direction: DESC
+                    }
+                  ) {
+                    nodes {
+                      name
+                      nameWithOwner
+                      description
+                      url
+                      pushedAt
+                      isPrivate
+                      isArchived
+                      isEmpty
+                      primaryLanguage {
+                        name
+                        color
+                      }
+                    }
+                    pageInfo {
+                      hasNextPage
+                      endCursor
+                    }
+                  }
+                }
+              }
+            ' > "$RUNNER_TEMP/repositories.json"
+
+      - name: Render active projects
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import json
+          import html
+          import base64
+
+          from datetime import datetime
+          from pathlib import Path
+          from urllib.parse import urlencode
+
+          MAX_PROJECTS = 3
+          PROFILE_REPO = "sahmed007/sahmed007"
+
+          START = "<!-- ACTIVE-PROJECTS:START -->"
+          END = "<!-- ACTIVE-PROJECTS:END -->"
+
+          data_path = Path(os.environ["RUNNER_TEMP"]) / "repositories.json"
+          pages = json.loads(data_path.read_text())
+
+          repositories = [
+              repo
+              for page in pages
+              for repo in page["data"]["user"]["repositories"]["nodes"]
+              if repo
+              and not repo["isPrivate"]
+              and not repo["isArchived"]
+              and not repo["isEmpty"]
+              and repo["pushedAt"]
+              and repo["nameWithOwner"].lower() != PROFILE_REPO.lower()
+          ]
+
+          repositories.sort(
+              key=lambda repo: repo["pushedAt"],
+              reverse=True,
+          )
+
+          def language_dot(color):
+              if not color or not re.fullmatch(
+                  r"#[0-9a-fA-F]{6}", color
+              ):
+                  color = "#9198a1"
+
+              svg = (
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'width="16" height="16" viewBox="0 0 16 16">'
+                  f'<circle cx="8" cy="8" r="6" fill="{color}"/>'
+                  '</svg>'
+              )
+
+              encoded = base64.b64encode(
+                  svg.encode("utf-8")
+              ).decode("ascii")
+
+              params = urlencode({
+                  "style": "flat-square",
+                  "logo": f"data:image/svg+xml;base64,{encoded}",
+                  "labelColor": "transparent",
+                  "color": "transparent",
+              })
+
+              url = (
+                  "https://img.shields.io/badge/"
+                  f"%20-transparent?{params}"
+              )
+
+              return (
+                  f'<img src="{html.escape(url, quote=True)}" '
+                  'height="16" alt="" />'
+              )
+
+          projects = []
+
+          for repo in repositories[:MAX_PROJECTS]:
+              name = html.escape(repo["name"])
+              url = html.escape(repo["url"], quote=True)
+
+              description = html.escape(
+                  " ".join(
+                      (repo["description"] or "").split()
+                  )
+              )
+
+              language = repo["primaryLanguage"] or {}
+              language_name = html.escape(
+                  language.get("name", "Unknown")
+              )
+
+              dot = language_dot(language.get("color"))
+
+              date = datetime.fromisoformat(
+                  repo["pushedAt"].replace("Z", "+00:00")
+              )
+
+              updated = date.strftime("%b %d, %Y")
+
+              project = (
+                  f'<p>\n'
+                  f'  <a href="{url}"><b>{name}</b></a><br>\n'
+                  f'  {description}<br>\n'
+                  f'  <sub>{dot} {language_name} '
+                  f'&middot; Updated {updated}</sub>\n'
+                  f'</p>'
+              )
+
+              projects.append(project)
+
+          body = "\n\n".join(projects)
+
+          if not body:
+              body = "_No active public projects._"
+
+          path = Path("README.md")
+          content = path.read_text(encoding="utf-8")
+
+          if (
+              content.count(START) != 1
+              or content.count(END) != 1
+              or content.index(START) > content.index(END)
+          ):
+              raise RuntimeError(
+                  "Invalid active project markers."
+              )
+
+          before, remainder = content.split(START, 1)
+          _, after = remainder.split(END, 1)
+
+          updated = (
+              f"{before}{START}\n\n"
+              f"{body}\n\n"
+              f"{END}{after}"
+          )
+
+          if updated != content:
+              path.write_text(updated, encoding="utf-8")
+
+          print(f"Rendered {len(projects)} active projects.")
+          PY
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update active projects"
+            git pull --rebase
+            git push
+          fi
