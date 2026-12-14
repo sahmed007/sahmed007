@@ -5,13 +5,18 @@ I have always enjoyed the early stages of building something, when there is litt
 
 Much of what interests me today lies closer to the hardware. I have been spending more time with embedded systems, robotics, and low-level programming, largely out of a desire to understand how things work beyond the abstractions I have spent my career working with.
 
-#### what i do best
+<h4><ins>What I Do Best</ins></h4>
 
 I work best when there is no established playbook. Give me a difficult problem, a set of constraints, and the freedom to figure out what needs to exist. I enjoy finding structure in ambiguity and carrying an idea from its earliest, messiest form to something that actually works.
 
 Much of my curiosity manifests through building. I love bootstrapping tiny experiments quickly, pulling apart unfamiliar systems, and following a technical rabbit hole until I understand the machinery underneath. Not every experiment needs to become a product. Sometimes the understanding itself is the outcome.
 
-#### current direction
+<h4><ins>Recent Writing</ins></h4>
+
+<!-- BLOG-POST-LIST:START -->
+<!-- BLOG-POST-LIST:END -->
+
+<h4><ins>Current Direction</ins></h4>
 
 | discipline | areas of exploration |
 | :--- | :--- |
@@ -19,8 +24,7 @@ Much of my curiosity manifests through building. I love bootstrapping tiny exper
 | robotics | Kinematics, dynamics, controls, motion planning, perception, autonomy |
 | systems programming | Memory, concurrency, networking, OS internals, performance |
 
-#### stack
-
+<h4><ins>Tech Stack</ins></h4>
 
 <table>
   <tr>
