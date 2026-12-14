@@ -581,12 +581,8 @@ def main():
 
     print(f"Collected {len(activity)} activity records.")
 
-    print("Generating structured engineering log...")
-
     log = generate_log(activity)
     markdown = render_log(log, activity)
-
-    print(markdown)
 
     update_readme(markdown)
 
