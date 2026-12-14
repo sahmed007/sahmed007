@@ -156,6 +156,12 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 
 <h4><ins>Repository Language Distribution</ins></h4>
 
-<img src="./assets/languages.svg" width="100%" alt="Repository language distribution" />
+<table>
+  <tr>
+    <td>
+      <img src="./assets/language-manifest.svg" width="100%" alt="Repository language distribution" />
+    </td>
+  </tr>
+</table>
 
 [Website](https://samadahmed.com)
