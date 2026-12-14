@@ -11,6 +11,13 @@ I work best when there is no established playbook. Give me a difficult problem, 
 
 Much of my curiosity manifests through building. I love bootstrapping tiny experiments quickly, pulling apart unfamiliar systems, and following a technical rabbit hole until I understand the machinery underneath. Not every experiment needs to become a product. Sometimes the understanding itself is the outcome.
 
+<h4><ins>Engineering Log</ins></h4>
+
+<!-- ENGINEERING-LOG:START -->
+<!-- ENGINEERING-LOG:END -->
+
+<sub><i>Automatically synthesized from the past seven days of public repository activity.</i></sub>
+
 <h4><ins>Recent Writing</ins></h4>
 
 <!-- BLOG-POST-LIST:START -->
