@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="95" viewBox="0 0 760 95" role="img" aria-labelledby="title">
+<title id="title">Repository Language Distribution</title>
+<defs>
+<clipPath id="bar-clip">
+<rect x="0.5" y="0.5" width="759" height="9" rx="4.5"/>
+</clipPath>
+</defs>
+<g clip-path="url(#bar-clip)">
+<rect x="0.0000" y="0" width="218.5697" height="10" fill="#3572A5"/>
+<rect x="218.5697" y="0" width="106.8229" height="10" fill="#f1e05a"/>
+<rect x="325.3926" y="0" width="102.1770" height="10" fill="#f34b7d"/>
+<rect x="427.5697" y="0" width="61.4974" height="10" fill="#701516"/>
+<rect x="489.0671" y="0" width="60.2238" height="10" fill="#dea584"/>
+<rect x="549.2909" y="0" width="59.3774" height="10" fill="#e34c26"/>
+<rect x="608.6683" y="0" width="48.8355" height="10" fill="#3178c6"/>
+<rect x="657.5038" y="0" width="40.7756" height="10" fill="#555555"/>
+<rect x="698.2794" y="0" width="61.7206" height="10" fill="#8b949e"/>
+<line x1="218.5697" y1="0" x2="218.5697" y2="10" stroke="#0d1117" stroke-width="1"/>
+<line x1="325.3926" y1="0" x2="325.3926" y2="10" stroke="#0d1117" stroke-width="1"/>
+<line x1="427.5697" y1="0" x2="427.5697" y2="10" stroke="#0d1117" stroke-width="1"/>
+<line x1="489.0671" y1="0" x2="489.0671" y2="10" stroke="#0d1117" stroke-width="1"/>
+<line x1="549.2909" y1="0" x2="549.2909" y2="10" stroke="#0d1117" stroke-width="1"/>
+<line x1="608.6683" y1="0" x2="608.6683" y2="10" stroke="#0d1117" stroke-width="1"/>
+<line x1="657.5038" y1="0" x2="657.5038" y2="10" stroke="#0d1117" stroke-width="1"/>
+<line x1="698.2794" y1="0" x2="698.2794" y2="10" stroke="#0d1117" stroke-width="1"/>
+</g>
+<rect x="0.5" y="0.5" width="759" height="9" rx="4.5" fill="none" stroke="#484f58" stroke-width="1"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+<circle cx="5.00" cy="29" r="4" fill="#3572A5"/>
+<text x="16.00" y="33" fill="#e6edf3" font-weight="600">Python<tspan dx="6" fill="#9198a1" font-weight="400">28.8%</tspan></text>
+<circle cx="258.33" cy="29" r="4" fill="#f1e05a"/>
+<text x="269.33" y="33" fill="#e6edf3" font-weight="600">JavaScript<tspan dx="6" fill="#9198a1" font-weight="400">14.1%</tspan></text>
+<circle cx="511.67" cy="29" r="4" fill="#f34b7d"/>
+<text x="522.67" y="33" fill="#e6edf3" font-weight="600">C++<tspan dx="6" fill="#9198a1" font-weight="400">13.4%</tspan></text>
+<circle cx="5.00" cy="52" r="4" fill="#701516"/>
+<text x="16.00" y="56" fill="#e6edf3" font-weight="600">Ruby<tspan dx="6" fill="#9198a1" font-weight="400">8.1%</tspan></text>
+<circle cx="258.33" cy="52" r="4" fill="#dea584"/>
+<text x="269.33" y="56" fill="#e6edf3" font-weight="600">Rust<tspan dx="6" fill="#9198a1" font-weight="400">7.9%</tspan></text>
+<circle cx="511.67" cy="52" r="4" fill="#e34c26"/>
+<text x="522.67" y="56" fill="#e6edf3" font-weight="600">HTML<tspan dx="6" fill="#9198a1" font-weight="400">7.8%</tspan></text>
+<circle cx="5.00" cy="75" r="4" fill="#3178c6"/>
+<text x="16.00" y="79" fill="#e6edf3" font-weight="600">TypeScript<tspan dx="6" fill="#9198a1" font-weight="400">6.4%</tspan></text>
+<circle cx="258.33" cy="75" r="4" fill="#555555"/>
+<text x="269.33" y="79" fill="#e6edf3" font-weight="600">C<tspan dx="6" fill="#9198a1" font-weight="400">5.4%</tspan></text>
+<circle cx="511.67" cy="75" r="4" fill="#8b949e"/>
+<text x="522.67" y="79" fill="#e6edf3" font-weight="600">Other<tspan dx="6" fill="#9198a1" font-weight="400">8.1%</tspan></text>
+</g>
+</svg>
