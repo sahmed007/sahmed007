@@ -67,10 +67,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import os
-          import re
           import json
           import html
-          import base64
 
           from datetime import datetime
           from pathlib import Path
@@ -102,37 +100,52 @@ jobs:
               reverse=True,
           )
 
-          def language_dot(color):
-              if not color or not re.fullmatch(
-                  r"#[0-9a-fA-F]{6}", color
-              ):
-                  color = "#9198a1"
+          def language_badge(language):
+              logos = {
+                  "Rust": ("rust", "F74C00"),
+                  "Ruby": ("ruby", "CC342D"),
+                  "Python": ("python", "FFD343"),
+                  "C": ("c", "A8B9CC"),
+                  "C++": ("cplusplus", "659AD2"),
+                  "TypeScript": ("typescript", "3178C6"),
+                  "JavaScript": ("javascript", "F7DF1E"),
+                  "Go": ("go", "00ADD8"),
+                  "Java": ("openjdk", "ED8B00"),
+                  "Shell": ("gnubash", "4EAA25"),
+                  "HTML": ("html5", "E34F26"),
+                  "CSS": ("css", "663399"),
+                  "CMake": ("cmake", "5C9FD8"),
+                  "Swift": ("swift", "F05138"),
+                  "Kotlin": ("kotlin", "7F52FF"),
+                  "Lua": ("lua", "8080FF"),
+                  "Zig": ("zig", "F7A41D"),
+                  "Elixir": ("elixir", "A78BFA"),
+                  "Haskell": ("haskell", "9A7BB5"),
+              }
 
-              svg = (
-                  '<svg xmlns="http://www.w3.org/2000/svg" '
-                  'width="14" height="14" viewBox="0 0 14 14">'
-                  f'<circle cx="7" cy="7" r="5" fill="{color}"/>'
-                  '</svg>'
-              )
+              name = language.get("name") or "Unknown"
 
-              encoded = base64.b64encode(
-                  svg.encode("utf-8")
-              ).decode("ascii")
-
-              params = urlencode({
+              params = {
                   "label": "",
-                  "message": "\u200b",
-                  "color": "rgba(0,0,0,0)",
-                  "labelColor": "rgba(0,0,0,0)",
+                  "message": name,
+                  "color": "181818",
                   "style": "flat-square",
-                  "logo": f"data:image/svg+xml;base64,{encoded}",
-              })
+              }
 
-              url = f"https://img.shields.io/static/v1?{params}"
+              if name in logos:
+                  logo, color = logos[name]
+                  params["logo"] = logo
+                  params["logoColor"] = color
+
+              url = (
+                  "https://img.shields.io/static/v1?"
+                  + urlencode(params)
+              )
 
               return (
                   f'<img src="{html.escape(url, quote=True)}" '
-                  'height="14" alt="" />'
+                  f'height="18" '
+                  f'alt="{html.escape(name, quote=True)}" />'
               )
 
           projects = []
@@ -148,12 +161,7 @@ jobs:
               )
 
               language = repo["primaryLanguage"] or {}
-
-              language_name = html.escape(
-                  language.get("name", "Unknown")
-              )
-
-              dot = language_dot(language.get("color"))
+              badge = language_badge(language)
 
               date = datetime.fromisoformat(
                   repo["pushedAt"].replace("Z", "+00:00")
@@ -165,8 +173,7 @@ jobs:
                   f'<p>\n'
                   f'  <a href="{url}"><b>{name}</b></a><br>\n'
                   f'  {description}<br>\n'
-                  f'  <sub>{dot} {language_name} '
-                  f'&middot; Updated {updated}</sub>\n'
+                  f'  <sub>{badge} &nbsp; Updated {updated}</sub>\n'
                   f'</p>'
               )
 
