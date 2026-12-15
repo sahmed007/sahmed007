@@ -59,11 +59,11 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 <h4><ins>Recent Writing</ins></h4>
 
 <!-- BLOG-POST-LIST:START -->
+- [Building a Spotify Remote in Rust](https://samadahmed.com/articles/building-a-spotify-remote-in-rust)
 - [Building a PID Controller in Rust](https://samadahmed.com/articles/building-a-pid-controller-in-rust)
 - [Human in the Loop Is a Coping Mechanism](https://samadahmed.com/articles/human-in-the-loop)
 - [Exploring Oil and Gas Wells in Texas](https://samadahmed.com/articles/inside-texas-wells-explorer)
-- [How Do Agents Actually Work?](https://samadahmed.com/articles/how-do-agents-actually-work)
-- [Analyzing Oil and Gas Production Growth](https://samadahmed.com/articles/analyzing-oil-gas-production)<!-- BLOG-POST-LIST:END -->
+- [How Do Agents Actually Work?](https://samadahmed.com/articles/how-do-agents-actually-work)<!-- BLOG-POST-LIST:END -->
 
 <h4><ins>Current Direction</ins></h4>
 
