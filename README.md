@@ -19,6 +19,12 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 <!-- ACTIVE-PROJECTS:START -->
 
 <p>
+  <a href="https://github.com/sahmed007/rook"><b>rook</b></a><br>
+  A lightweight process runner and supervisor written in C<br>
+  <sub>C &middot; Updated Dec 22, 2026</sub>
+</p>
+
+<p>
   <a href="https://github.com/sahmed007/spotrs"><b>spotrs</b></a><br>
   A standalone Spotify remote built with Rust on ESP32<br>
   <sub>Rust &middot; Updated Dec 14, 2026</sub>
@@ -28,12 +34,6 @@ Not every experiment needs to become a product. Sometimes the understanding itse
   <a href="https://github.com/sahmed007/pid"><b>pid</b></a><br>
   Interactive PID temperature-control simulator built in Rust with egui<br>
   <sub>Rust &middot; Updated Dec 05, 2026</sub>
-</p>
-
-<p>
-  <a href="https://github.com/sahmed007/rook"><b>rook</b></a><br>
-  A lightweight process runner and supervisor written in C<br>
-  <sub>C &middot; Updated Nov 20, 2026</sub>
 </p>
 
 <!-- ACTIVE-PROJECTS:END -->
