@@ -43,9 +43,10 @@ Not every experiment needs to become a product. Sometimes the understanding itse
 
 <!-- ENGINEERING-LOG:START -->
 
-<sub>2026 / WEEK 52 — Updated December 21, 2026</sub>
+<sub>2026 / WEEK 53 — Updated December 28, 2026</sub>
 
-- Fixed the playback control icon to show the action available in the current state. — [spotrs](https://github.com/sahmed007/spotrs)
+- Added linear, cubic, and quintic joint trajectory sampling in C++. — [revolute](https://github.com/sahmed007/revolute)
+- Implemented process restart, status, and list commands, and monitored child-process exits while waiting for commands. — [rook](https://github.com/sahmed007/rook)
 
 <!-- ENGINEERING-LOG:END -->
 
